@@ -13,23 +13,33 @@
   ],
   "main": "./out/extension.js",
   "activationEvents": [
-    "onCommand:featureView.open"
+    "onCommand:featureView.open",
+    "onCommand:featureView.graph"
   ],
   "contributes": {
     "commands": [
       {
         "command": "featureView.open",
         "title": "FeatureView: Open Preview"
+      },
+      {
+        "command": "featureView.graph",
+        "title": "FeatureView: Open Behavior Graph"
       }
     ]
   },
   "scripts": {
     "compile": "tsc -p .",
-    "watch": "tsc -watch -p ."
+    "watch": "tsc -watch -p .",
+    "test": "node --test lib/graph.test.js"
   },
   "devDependencies": {
     "@types/vscode": "^1.90.0",
     "@types/node": "^20.0.0",
     "typescript": "^5.5.0"
+  },
+  "dependencies": {
+    "@cucumber/gherkin": "^29.0.0",
+    "@cucumber/messages": "^25.0.0"
   }
 }
