@@ -14,6 +14,8 @@ A read-only VS Code viewer for Gherkin feature files. Read specifications like d
 
 See [REQUIREMENTS.md](REQUIREMENTS.md), [PROGRESS.md](PROGRESS.md) and [AGENTS.md](AGENTS.md).
 
+Run `npm install` and `npm run compile`, then press F5 in VS Code. The initial command is a placeholder, not a working preview.
+
 The project is local-first and read-only with respect to feature files. No test runner or editor replacement is planned.
 
 ## Status
