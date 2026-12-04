@@ -1,0 +1,58 @@
+/* Feature preview layout. Components and tokens are in base.css. */
+body { padding: 24px 28px 64px; }
+.fv-preview { max-width: 860px; margin: 0 auto; }
+.fv-doc { display: flex; flex-direction: column; gap: 14px; }
+
+.fv-block { border-radius: var(--fv-radius); }
+.fv-block:focus-visible { outline: 2px solid var(--fv-ring); outline-offset: 2px; }
+
+.fv-feature { padding: 4px 0 10px; display: flex; flex-direction: column; gap: 6px; }
+.fv-feature h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+.fv-lead { margin: 0; font-size: 14px; color: var(--fv-muted-foreground); white-space: pre-wrap; }
+.fv-description { margin: 0 0 10px; color: var(--fv-muted-foreground); white-space: pre-wrap; }
+
+.fv-rule { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+.fv-rule-header { display: flex; flex-direction: column; gap: 4px; padding-bottom: 8px; border-bottom: 1px solid var(--fv-border); }
+.fv-rule-header h2 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -0.01em; }
+
+.fv-background { border-style: dashed; }
+
+/* Outline: one readable scenario per example row */
+.fv-examples-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 8px; }
+.fv-examples-group .fv-description { margin: 0; flex-basis: 100%; }
+.fv-examples-name { font-weight: 600; }
+.fv-examples { display: grid; gap: 10px; }
+.fv-example {
+  border: 1px solid var(--fv-border);
+  border-radius: var(--fv-radius);
+  padding: 10px 12px;
+  background: var(--fv-background);
+}
+.fv-example-title { font-weight: 600; margin-bottom: 6px; }
+.fv-tab-panel > .fv-table-wrap { margin-top: 4px; }
+.fv-tab-panel > .fv-steps { margin-bottom: 4px; }
+
+/* Parse errors */
+.fv-alert { margin-bottom: 16px; }
+.fv-error-line { font-weight: 600; color: var(--fv-foreground); }
+.fv-source {
+  margin: 0;
+  padding: 10px 0;
+  border: 1px solid var(--fv-border);
+  border-radius: var(--fv-radius);
+  font-family: var(--fv-mono);
+  font-size: var(--vscode-editor-font-size);
+  white-space: pre;
+  overflow-x: auto;
+}
+.fv-source > span { display: block; padding-right: 12px; }
+.fv-source-error { background: color-mix(in srgb, var(--fv-destructive) 18%, transparent); }
+.fv-line-number { display: inline-block; width: 4em; padding-right: 1em; text-align: right; color: var(--vscode-editorLineNumber-foreground); user-select: none; }
+
+/* Steps selected in the behavior graph */
+.fv-linked {
+  outline: 2px solid var(--fv-ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--fv-ring) 12%, transparent);
+}

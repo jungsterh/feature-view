@@ -1,0 +1,84 @@
+/* Behavior graph layout. This stylesheet carries Cytoscape's stylesheet id, so it sets the container position itself. */
+.__________cytoscape_container { position: relative; }
+html, body { height: 100%; overflow: hidden; }
+
+.fv-graph-app { display: flex; flex-direction: column; height: 100vh; }
+
+.fv-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--fv-border);
+}
+.fv-toolbar .fv-spacer { flex: 1; }
+.fv-toolbar #tags { width: 190px; }
+.fv-toolbar #search { width: 150px; }
+.fv-toolbar #path { max-width: 260px; }
+.fv-toolbar-group { display: inline-flex; align-items: center; gap: 2px; }
+.fv-zoom-level { min-width: 42px; text-align: center; font-size: 11px; color: var(--fv-muted-foreground); }
+.fv-error-text { color: var(--fv-destructive); font-size: 12px; }
+
+.fv-warnings:not(:empty) { padding: 10px 12px 0; }
+.fv-warnings ul { margin: 2px 0 0; padding-left: 18px; }
+
+.fv-main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.fv-cy { flex: 1; min-height: 160px; position: relative; cursor: grab; }
+.fv-cy:active { cursor: grabbing; }
+.fv-cy:focus-visible { outline: 2px solid var(--fv-ring); outline-offset: -2px; }
+
+/* Details sit below the graph (which reads left to right), with their sections in columns. */
+.fv-details {
+  flex: none;
+  max-height: 40%;
+  overflow: auto;
+  padding: 12px 14px;
+  border-top: 1px solid var(--fv-border);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px 24px;
+  align-items: start;
+}
+.fv-details > h2, .fv-details > .fv-stat, .fv-details > p { grid-column: 1 / -1; }
+.fv-details h2 { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+/* Example rows: the section spans the width and the rows sit side by side. */
+.fv-details > .fv-section:has(> .fv-row) {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 8px;
+}
+.fv-details > .fv-section:has(> .fv-row) > :not(.fv-row) { grid-column: 1 / -1; }
+.fv-section { display: flex; flex-direction: column; gap: 6px; }
+.fv-section ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.fv-stat { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* Example rows as readable scenarios */
+.fv-row {
+  border: 1px solid var(--fv-border);
+  border-radius: var(--fv-radius);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--fv-card);
+}
+.fv-row-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.fv-row-title { font-weight: 600; }
+.fv-row .fv-step { grid-template-columns: 40px 1fr; font-size: 12px; }
+
+.fv-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12px; color: var(--fv-muted-foreground); }
+.fv-legend-item { display: flex; align-items: center; gap: 8px; }
+.fv-swatch { width: 22px; height: 14px; border-radius: 4px; border: 1px solid var(--fv-muted-foreground); flex: none; }
+.fv-swatch-template { border: 2px dashed var(--fv-value); }
+.fv-swatch-end { border: 3px double var(--fv-foreground); }
+.fv-swatch-hidden { border: 2px dotted var(--fv-muted-foreground); }
+
+.fv-status {
+  padding: 6px 12px;
+  font-size: 11px;
+  color: var(--fv-muted-foreground);
+  border-top: 1px solid var(--fv-border);
+}
+

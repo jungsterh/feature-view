@@ -1,9 +1,25 @@
 {
   "name": "feature-view",
   "displayName": "FeatureView",
-  "description": "Read-only Gherkin preview and behavior graph explorer",
+  "description": "Read-only Gherkin preview and behavior graph of the paths your feature files specify",
   "version": "0.0.1",
-  "private": true,
+  "publisher": "jungsterh",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jungsterh/feature-view"
+  },
+  "bugs": {
+    "url": "https://github.com/jungsterh/feature-view/issues"
+  },
+  "keywords": [
+    "gherkin",
+    "cucumber",
+    "bdd",
+    "feature",
+    "preview",
+    "graph"
+  ],
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -12,24 +28,158 @@
     "Other"
   ],
   "main": "./out/extension.js",
-  "activationEvents": [
-    "onCommand:featureView.open"
-  ],
+  "activationEvents": [],
   "contributes": {
     "commands": [
       {
-        "command": "featureView.open",
-        "title": "FeatureView: Open Preview"
+        "command": "featureView.openPreview",
+        "title": "Open Preview",
+        "category": "FeatureView",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "featureView.openPreviewToSide",
+        "title": "Open Preview and Graph to the Side",
+        "category": "FeatureView",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "featureView.openLockedPreviewToSide",
+        "title": "Open Locked Preview to the Side",
+        "category": "FeatureView"
+      },
+      {
+        "command": "featureView.togglePreviewLock",
+        "title": "Toggle Preview Locking",
+        "category": "FeatureView"
+      },
+      {
+        "command": "featureView.openGraph",
+        "title": "Open Behavior Graph",
+        "category": "FeatureView",
+        "icon": "$(type-hierarchy)"
+      },
+      {
+        "command": "featureView.showSource",
+        "title": "Show Source",
+        "category": "FeatureView",
+        "icon": "$(go-to-file)"
       }
-    ]
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "featureView.openPreviewToSide",
+          "alt": "featureView.openPreview",
+          "when": "resourceExtname == .feature",
+          "group": "navigation"
+        },
+        {
+          "command": "featureView.showSource",
+          "when": "activeWebviewPanelId == featureView.preview",
+          "group": "navigation"
+        },
+        {
+          "command": "featureView.togglePreviewLock",
+          "when": "activeWebviewPanelId == featureView.preview",
+          "group": "1_featureview"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "featureView.openPreview",
+          "when": "resourceExtname == .feature",
+          "group": "navigation@20"
+        },
+        {
+          "command": "featureView.openGraph",
+          "when": "resourceExtname == .feature",
+          "group": "navigation@21"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "featureView.openPreview",
+          "when": "resourceExtname == .feature || activeWebviewPanelId == featureView.preview"
+        },
+        {
+          "command": "featureView.openPreviewToSide",
+          "when": "resourceExtname == .feature"
+        },
+        {
+          "command": "featureView.openGraph",
+          "when": "resourceExtname == .feature || activeWebviewPanelId == featureView.preview"
+        },
+        {
+          "command": "featureView.showSource",
+          "when": "activeWebviewPanelId == featureView.preview"
+        },
+        {
+          "command": "featureView.openLockedPreviewToSide",
+          "when": "resourceExtname == .feature"
+        },
+        {
+          "command": "featureView.togglePreviewLock",
+          "when": "activeWebviewPanelId == featureView.preview"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "featureView.openPreview",
+        "key": "ctrl+shift+v",
+        "mac": "cmd+shift+v",
+        "when": "editorTextFocus && resourceExtname == .feature"
+      },
+      {
+        "command": "featureView.openPreviewToSide",
+        "key": "ctrl+k v",
+        "mac": "cmd+k v",
+        "when": "editorTextFocus && resourceExtname == .feature"
+      }
+    ],
+    "configuration": {
+      "title": "FeatureView",
+      "properties": {
+        "featureView.graph.maxVisibleNodes": {
+          "type": "number",
+          "default": 250,
+          "minimum": 20,
+          "description": "How many steps the behavior graph shows before it hides deeper steps. Hidden steps can be expanded one branch at a time."
+        },
+        "featureView.graph.maxFiles": {
+          "type": "number",
+          "default": 2000,
+          "minimum": 1,
+          "description": "The most feature files read for a folder or workspace graph. Files excluded by files.exclude are never read."
+        }
+      }
+    }
   },
   "scripts": {
-    "compile": "tsc -p .",
-    "watch": "tsc -watch -p ."
+    "typecheck": "tsc -p .",
+    "build": "node esbuild.mjs",
+    "compile": "npm run typecheck && npm run build",
+    "watch": "node esbuild.mjs --watch",
+    "test": "node scripts/test.mjs",
+    "vscode:prepublish": "npm run typecheck && node esbuild.mjs --production",
+    "test:integration": "npm run build && node test/integration/run.mjs",
+    "test:visual": "npm run build && node test/integration/visual.mjs"
+  },
+  "dependencies": {
+    "@cucumber/gherkin": "^43.1.0",
+    "@cucumber/messages": "^35.0.0",
+    "@cucumber/tag-expressions": "^11.2.0",
+    "cytoscape": "^3.35.0",
+    "cytoscape-dagre": "^4.1.0"
   },
   "devDependencies": {
+    "@types/cytoscape-dagre": "^2.3.4",
+    "@types/node": "^22.20.7",
     "@types/vscode": "^1.90.0",
-    "@types/node": "^20.0.0",
-    "typescript": "^5.5.0"
+    "@vscode/test-electron": "^3.1.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.5.0",
+    "vitest": "^5.1.2"
   }
 }
