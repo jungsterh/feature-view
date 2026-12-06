@@ -2,12 +2,13 @@
 // it like a user and saves screenshots for a human to check. Windows only (uses
 // PowerShell for screenshots, mouse and keyboard).
 //
-// Usage: node test/integration/visual.mjs [screenshot dir]
+// Usage: node test/integration/visual.mjs [--theme=dark|light|hc] [screenshot dir]
 //   FV_MODE=tour      (default) title buttons, preview, outline, graph
 //   FV_MODE=interact  real wheel scrolling, Ctrl+wheel zoom, keyboard in preview and graph
 //   FV_MODE=large     a generated workspace of many files, with timings
 //   FV_MODE=link      preview and graph side by side, selection in each shown in the other
-//   FV_THEME="Default Light Modern" | "Default High Contrast" | ...
+//   --theme=light     Light Modern; screenshots go to a folder named for the theme
+//   FV_THEME="Default Light Modern" | "Default High Contrast" | ... (any installed theme)
 import { runTests } from '@vscode/test-electron';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -16,7 +17,13 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const mode = process.env.FV_MODE ?? 'tour';
-const shots = path.resolve(process.argv[2] ?? path.join(root, '.vscode-test', 'screenshots'));
+const themes = { dark: 'Default Dark Modern', light: 'Default Light Modern', hc: 'Default High Contrast' };
+const args = process.argv.slice(2);
+const themeKey = args.find((arg) => arg.startsWith('--theme='))?.slice('--theme='.length);
+if (themeKey && !(themeKey in themes)) throw new Error(`Unknown theme "${themeKey}"; use ${Object.keys(themes).join(', ')}.`);
+const theme = themeKey ? themes[themeKey] : process.env.FV_THEME;
+const shotsArg = args.find((arg) => !arg.startsWith('--'));
+const shots = path.resolve(shotsArg ?? path.join(root, '.vscode-test', 'screenshots', ...(themeKey ? [themeKey] : [])));
 fs.mkdirSync(shots, { recursive: true });
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'featureview-visual-'));
 fs.mkdirSync(path.join(profile, 'data', 'User'), { recursive: true });
@@ -28,7 +35,7 @@ fs.writeFileSync(
     'git.openRepositoryInParentFolders': 'never',
     'extensions.ignoreRecommendations': true,
     'chat.disableAIFeatures': true,
-    ...(process.env.FV_THEME ? { 'workbench.colorTheme': process.env.FV_THEME } : {}),
+    ...(theme ? { 'workbench.colorTheme': theme } : {}),
   })
 );
 

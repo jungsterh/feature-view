@@ -24,7 +24,8 @@ html, body { height: 100%; overflow: hidden; }
 .fv-warnings ul { margin: 2px 0 0; padding-left: 18px; }
 
 .fv-main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-.fv-cy { flex: 1; min-height: 160px; position: relative; cursor: grab; }
+.fv-canvas { flex: 1; display: flex; min-height: 160px; position: relative; }
+.fv-cy { flex: 1; min-width: 0; position: relative; cursor: grab; }
 .fv-cy:active { cursor: grabbing; }
 .fv-cy:focus-visible { outline: 2px solid var(--fv-ring); outline-offset: -2px; }
 
@@ -68,12 +69,27 @@ html, body { height: 100%; overflow: hidden; }
 .fv-row-title { font-weight: 600; }
 .fv-row .fv-step { grid-template-columns: 40px 1fr; font-size: 12px; }
 
-.fv-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12px; color: var(--fv-muted-foreground); }
+/* Legend: floats over the graph's top-right corner; hidden, it leaves a small button in its place. */
+.fv-legend-overlay, .fv-legend-show { position: absolute; top: 10px; right: 10px; z-index: 2; }
+.fv-legend-overlay {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px 10px;
+  border: 1px solid var(--fv-border);
+  border-radius: var(--fv-radius);
+  background: color-mix(in srgb, var(--fv-background) 88%, transparent);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.18);
+}
+.fv-legend-overlay[hidden], .fv-legend-show[hidden] { display: none; }
+.fv-legend-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.fv-legend-close { width: 20px; height: 20px; padding: 0; font-size: 14px; line-height: 1; color: var(--fv-muted-foreground); }
+.fv-legend-show { box-shadow: 0 2px 8px rgb(0 0 0 / 0.14); }
+.fv-legend { display: flex; flex-direction: column; gap: 6px; font-size: 11px; color: var(--fv-muted-foreground); }
 .fv-legend-item { display: flex; align-items: center; gap: 8px; }
-.fv-swatch { width: 22px; height: 14px; border-radius: 4px; border: 1px solid var(--fv-muted-foreground); flex: none; }
-.fv-swatch-template { border: 2px dashed var(--fv-value); }
-.fv-swatch-end { border: 3px double var(--fv-foreground); }
-.fv-swatch-hidden { border: 2px dotted var(--fv-muted-foreground); }
+/* Legend samples are canvases drawn like the graph's nodes (drawSwatches in src/webview/graph.ts). */
+.fv-swatch { width: 26px; height: 16px; flex: none; }
 
 .fv-status {
   padding: 6px 12px;

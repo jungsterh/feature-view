@@ -5,6 +5,7 @@
   "version": "0.0.1",
   "publisher": "jungsterh",
   "license": "MIT",
+  "icon": "media/icon.png",
   "repository": {
     "type": "git",
     "url": "https://github.com/jungsterh/feature-view"
@@ -162,9 +163,11 @@
     "compile": "npm run typecheck && npm run build",
     "watch": "node esbuild.mjs --watch",
     "test": "node scripts/test.mjs",
+    "test:behavior": "cucumber-js",
     "vscode:prepublish": "npm run typecheck && node esbuild.mjs --production",
     "test:integration": "npm run build && node test/integration/run.mjs",
-    "test:visual": "npm run build && node test/integration/visual.mjs"
+    "test:visual": "npm run build && node test/integration/visual.mjs",
+    "test:visual:light": "npm run build && node test/integration/visual.mjs --theme=light"
   },
   "dependencies": {
     "@cucumber/gherkin": "^43.1.0",
@@ -174,11 +177,13 @@
     "cytoscape-dagre": "^4.1.0"
   },
   "devDependencies": {
+    "@cucumber/cucumber": "^13.3.0",
     "@types/cytoscape-dagre": "^2.3.4",
     "@types/node": "^22.20.7",
     "@types/vscode": "^1.90.0",
     "@vscode/test-electron": "^3.1.0",
     "esbuild": "^0.28.2",
+    "tsx": "^4.23.15",
     "typescript": "^5.5.0",
     "vitest": "^5.1.2"
   }

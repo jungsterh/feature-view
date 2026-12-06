@@ -15,7 +15,8 @@
   --fv-primary: var(--vscode-button-background);
   --fv-primary-foreground: var(--vscode-button-foreground);
   --fv-accent: var(--vscode-textLink-foreground);
-  --fv-value: var(--vscode-charts-purple, var(--vscode-textLink-foreground));
+  /* Outline placeholders and filled-in values: the theme's link blue. */
+  --fv-value: var(--vscode-textLink-foreground);
   --fv-destructive: var(--vscode-errorForeground);
   --fv-warning: var(--vscode-editorWarning-foreground, #cca700);
   --fv-radius: 8px;

@@ -49,10 +49,14 @@ See [REQUIREMENTS.md](REQUIREMENTS.md), [GLOSSARY.md](GLOSSARY.md), [PROGRESS.md
 npm install
 npm run compile            # type-check and bundle
 npm test                   # unit tests
+npm run test:behavior      # behavioral tests: the scenarios in features/ (Cucumber)
 npm run test:integration   # runs inside a downloaded VS Code
 npm run test:visual        # Windows: drives your installed VS Code, saves screenshots to .vscode-test/screenshots
-                           # FV_MODE=interact (wheel, keyboard) or large (400 files); FV_THEME="Default Light Modern"
+npm run test:visual:light  # the same in Light Modern, screenshots in .vscode-test/screenshots/light
+                           # FV_MODE=interact (wheel, keyboard) or large (400 files); --theme=dark|light|hc
 ```
+
+`features/` specifies FeatureView's own behavior in Gherkin, so it is also a sample to open in FeatureView.
 
 Press F5 in VS Code to try the extension. `examples/` has sample feature files.
 

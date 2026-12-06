@@ -13,7 +13,8 @@ v0.1 Marketplace release: FV-01 preview and FV-03 graph (scope in REQUIREMENTS.m
 ## Layout
 - `src/core/`: pure parsing adapter, paths, trie, filters, visibility, preview HTML, scope rules, preview↔graph link mapping (`link.ts`). No VS Code imports.
 - `src/shared/protocol.ts`: webview messages and their validators.
-- `src/vscode/`: panels, file discovery, CSP shell. `src/webview/`: browser scripts. `media/`: stylesheets.
+- `src/vscode/`: panels, file discovery, CSP shell. `src/webview/`: browser scripts. `media/`: stylesheets and icon.
+- `features/`: FeatureView's own behavior in Gherkin (preview, graph, scope), run by Cucumber (`npm run test:behavior`, config in `cucumber.mjs`) against `src/core/`. VS Code behavior stays in `test/integration/`.
 
 ## Directions taken
 Release scope and graph model are in REQUIREMENTS.md. Implementation and UI directions not recorded there:
@@ -26,27 +27,28 @@ Release scope and graph model are in REQUIREMENTS.md. Implementation and UI dire
 - Graph is laid out **left to right at 100% zoom**, Start at the left and kept on screen. It scrolls instead of shrinking in narrow panels. Wheel scrolls, Shift+wheel scrolls sideways, Ctrl+wheel zooms about 10% a notch. Keyboard works in both panels.
 - Graph details sit **below the graph at every width**, with sections and example rows in columns. Example rows read as filled-in scenarios.
 - Outline preview has Template and Examples tabs. Examples shows one filled-in scenario per row, with the substituted values marked.
-- Styling follows shadcn/ui patterns built on VS Code theme variables (`media/base.css`), so Dark, Light and High Contrast themes work without per-theme CSS.
-- Visual checks run in an isolated VS Code profile (`npm run test:visual`, `FV_MODE=interact|large|link`). Screenshots capture only the test window while it is in front, and simulated input only goes to that window.
+- Styling follows shadcn/ui patterns built on VS Code theme variables (`media/base.css`), so Dark, Light and High Contrast themes work without per-theme CSS. Outline steps, placeholders and filled-in values use the theme's link blue (`--vscode-textLink-foreground`), chosen by the owner over purple and teal (2026-12-06).
+- The graph legend floats over the graph's top-right corner. It can be hidden and brought back, and the webview remembers the choice (owner, 2026-12-06). Its samples are canvases drawn with the graph's own node fill, border color, width and dash (`BORDERS` in `src/webview/graph.ts`), so they match the nodes in every theme.
+- Visual checks run in an isolated VS Code profile (`npm run test:visual`, `npm run test:visual:light`, `--theme=dark|light|hc`, `FV_MODE=interact|large|link`). Screenshots capture only the test window while it is in front, and simulated input only goes to that window.
 
 ## Evidence (latest, 2026-12-06)
-- `npm run compile` passes; 57 unit tests and 7 integration tests pass in VS Code 1.149.0. Webviews post `ready` only after their bundled script loads, so the integration tests also show the scripts run under the CSP.
+- `npm run compile` passes; 57 unit tests, 20 behavioral scenarios (99 steps) and 7 integration tests pass in VS Code 1.149.0. Against the code before the review fixes, 4 scenarios fail, one for each fix they cover. Webviews post `ready` only after their bundled script loads, so the integration tests also show the scripts run under the CSP.
 - The 2026-12-04 review findings (unescaped background title, missing Examples description, row details without step arguments, template flag in step identity, no refresh outside the workspace) each have a regression test that fails on the old code and passes now.
-- `vsce package` builds an 11-file, 200 KB .vsix (measured 2026-12-03).
-- Screenshots checked by eye (2026-12-03/04): editor title buttons, preview, graph in file and folder scope, skipped-file warning, linked highlighting, preview-above-graph layout, details below the graph, Light Modern and High Contrast themes. No visual recheck since the last layout change or the 2026-12-06 fixes.
+- `vsce package` builds an 11-file, 200 KB .vsix (measured 2026-12-03). Not re-run since the icon was added; `.vscodeignore` already includes `media/icon.png` and leaves out the `media/fv-icon.png` source.
+- Screenshots checked by eye (2026-12-03/04): editor title buttons, preview, graph in file and folder scope, skipped-file warning, linked highlighting, preview-above-graph layout, details below the graph, Light Modern and High Contrast themes. 2026-12-06 tour in Dark Modern and Light Modern: floating legend in the graph's corner, outline steps in link blue, legend samples matching the nodes (hidden-steps sample checked against the 400-file graph), preview and graph below it. Not yet checked on screen: hiding and showing the legend, High Contrast, example-row details with a data table or doc string.
 - Scale (`FV_MODE=large`, 400 files, 2,800 paths, 1,291 steps): workspace graph 0.6–1.7 s, rebuild after an edit 0.6 s, preview 0.3 s; 246 steps shown, the rest hidden.
 
 ## Plan to v0.1
 1. Done (2026-12-06): review findings fixed with regression tests.
-2. Re-run compile, unit, integration and a visual pass in Dark, Light and High Contrast themes.
+2. Compile, unit, behavioral and integration re-run, and visual tour in Dark and Light (2026-12-06). Still to do: High Contrast, and the items not yet checked on screen.
 3. Owner's manual check of the preview and graph.
-4. 128×128 `media/icon.png` and `"icon"` in package.json; README screenshots.
+4. Icon done (2026-12-06): `media/icon.png` is 128×128, resized from the 2000×2000 source `media/fv-icon.png`, and set as `"icon"` in package.json. README screenshots still to do.
 5. Bump version to 0.1.0 and date the CHANGELOG entry.
 6. Install the .vsix in a clean VS Code profile.
 7. Owner: create the Marketplace publisher and Open VSX namespace, then run `vsce publish` and `ovsx publish`.
 
 ## Next action
-Plan step 2: visual pass in Dark, Light and High Contrast themes, including example-row details with a data table and a doc string.
+Finish plan step 2: run `npm run test:visual -- --theme=hc`; select an outline end node to see example-row details with a data table and a doc string; hide and show the legend. Then step 3 (owner's manual check) and README screenshots from the same pass.
 
 ## Open questions
 - The graph takes a lot of screen space below the preview. The owner would like a reference to the graph that other tools can use. Not decided; anything like export is outside v0.1 scope and needs approval.

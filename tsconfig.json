@@ -12,5 +12,5 @@
     "noUnusedLocals": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src/**/*.ts", "test/**/*.ts", "vitest.config.mts"]
+  "include": ["src/**/*.ts", "test/**/*.ts", "features/**/*.ts", "vitest.config.mts"]
 }

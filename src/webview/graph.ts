@@ -9,7 +9,16 @@ import { stepTypeLabel, type SourceLocation, type StepArgument } from '../core/m
 import { ancestorsToExpand, computeVisible, type VisibleGraph } from '../core/visible';
 import type { GraphHighlight, GraphToHost, GraphUpdate, ScopeKind } from '../shared/protocol';
 
-declare function acquireVsCodeApi(): { postMessage(message: GraphToHost): void };
+declare function acquireVsCodeApi(): {
+  postMessage(message: GraphToHost): void;
+  getState(): unknown;
+  setState(state: unknown): void;
+};
+
+/** What the webview remembers while it lives and across reloads of its HTML. */
+interface ViewState {
+  legendHidden?: boolean;
+}
 
 cytoscape.use(dagre);
 const vscode = acquireVsCodeApi();
@@ -81,6 +90,45 @@ const cyContainer = el('div', {
 });
 const details = el('aside', { className: 'fv-details', attrs: { 'aria-live': 'polite' } });
 
+// The legend floats over the graph's corner and can be hidden and brought back.
+// Its samples are drawn like the graph's nodes (see drawSwatches), so they match.
+
+/** Node borders, shared by the graph style and the legend samples. Dash patterns are Cytoscape's. */
+const BORDERS = {
+  template: { style: 'dashed', width: 2, dash: [4, 2] },
+  end: { style: 'double', width: 5, dash: [] },
+  hidden: { style: 'dotted', width: 2, dash: [1, 1] },
+} as const;
+type SwatchKind = keyof typeof BORDERS;
+const legendSwatches: Array<{ canvas: HTMLCanvasElement; kind: SwatchKind }> = [];
+const legendHide = button('×', () => setLegendHidden(true), 'Hide the legend', 'fv-button fv-button-ghost fv-legend-close');
+const legend = el(
+  'div',
+  { className: 'fv-legend-overlay', attrs: { role: 'region', 'aria-label': 'Legend' } },
+  el('div', { className: 'fv-legend-head' }, el('span', { className: 'fv-eyebrow', text: 'Legend' }), legendHide),
+  el(
+    'div',
+    { className: 'fv-legend' },
+    legendItem('template', 'Outline step with placeholders'),
+    legendItem('end', 'A scenario ends here'),
+    legendItem('hidden', 'Later steps hidden; double-click to show')
+  )
+);
+const legendShow = button('Legend', () => setLegendHidden(false), 'Show the legend', 'fv-button fv-button-sm fv-legend-show');
+
+function viewState(): ViewState {
+  const state = vscode.getState();
+  return state && typeof state === 'object' ? (state as ViewState) : {};
+}
+
+function setLegendHidden(hidden: boolean, moveFocus = true): void {
+  legend.hidden = hidden;
+  legendShow.hidden = !hidden;
+  vscode.setState({ ...viewState(), legendHidden: hidden });
+  if (moveFocus) (hidden ? legendShow : legendHide).focus();
+}
+setLegendHidden(viewState().legendHidden === true, false);
+
 app.append(
   el(
     'header',
@@ -104,7 +152,7 @@ app.append(
     button('Reset', resetExpansion, 'Reset expanded and collapsed steps', 'fv-button fv-button-ghost')
   ),
   warnings,
-  el('div', { className: 'fv-main' }, cyContainer, details),
+  el('div', { className: 'fv-main' }, el('div', { className: 'fv-canvas' }, cyContainer, legend, legendShow), details),
   status
 );
 
@@ -180,7 +228,7 @@ function themeColors() {
     card: read('--fv-card', '#252526'),
     border: read('--fv-border', '#454545'),
     accent: read('--vscode-focusBorder', '#007fd4'),
-    template: read('--fv-value', '#b180d7'),
+    template: read('--fv-value', '#4daafc'),
     match: read('--vscode-charts-orange', '#d18616'),
     path: read('--vscode-charts-blue', '#3794ff'),
     muted: read('--vscode-descriptionForeground', '#999999'),
@@ -232,10 +280,10 @@ function applyStyle(): void {
       },
     },
     { selector: 'node.root', style: { shape: 'round-rectangle', 'font-weight': 'bold', 'background-color': c.bg } },
-    { selector: 'node.template', style: { 'border-style': 'dashed', 'border-color': c.template, 'border-width': 2 } },
-    { selector: 'node.end', style: { 'border-style': 'double', 'border-width': 5, 'border-color': c.fg } },
+    { selector: 'node.template', style: { 'border-style': BORDERS.template.style, 'border-color': c.template, 'border-width': BORDERS.template.width } },
+    { selector: 'node.end', style: { 'border-style': BORDERS.end.style, 'border-width': BORDERS.end.width, 'border-color': c.fg } },
     { selector: 'node.template.end', style: { 'border-color': c.template } },
-    { selector: 'node.collapsed', style: { 'background-color': c.bg, 'border-style': 'dotted', 'border-width': 2, 'border-color': c.muted } },
+    { selector: 'node.collapsed', style: { 'background-color': c.bg, 'border-style': BORDERS.hidden.style, 'border-width': BORDERS.hidden.width, 'border-color': c.muted } },
     { selector: 'node.match', style: { 'border-color': c.match, 'border-width': 3 } },
     { selector: 'node.on-path', style: { 'border-color': c.path, 'border-width': 3 } },
     { selector: 'node:selected', style: { 'border-color': c.accent, 'border-width': 3, 'border-style': 'solid' } },
@@ -262,6 +310,7 @@ function applyStyle(): void {
     },
     { selector: 'edge.on-path', style: { 'line-color': c.path, 'target-arrow-color': c.path } },
   ]);
+  drawSwatches(c);
 }
 
 new MutationObserver(applyStyle).observe(document.body, { attributes: true, attributeFilter: ['class'] });
@@ -530,19 +579,7 @@ function renderDetails(): void {
   details.replaceChildren();
   const node = selectedId ? nodesById.get(selectedId) : undefined;
   if (!update || !node) {
-    details.append(
-      el('p', { className: 'fv-muted', text: 'Select a step to see where it is written and which scenarios pass through it.' }),
-      section(
-        'Legend',
-        el(
-          'div',
-          { className: 'fv-legend' },
-          legendItem('fv-swatch-template', 'Outline step with placeholders'),
-          legendItem('fv-swatch-end', 'A scenario ends here'),
-          legendItem('fv-swatch-hidden', 'Later steps hidden; double-click to show')
-        )
-      )
-    );
+    details.append(el('p', { className: 'fv-muted', text: 'Select a step to see where it is written and which scenarios pass through it.' }));
     return;
   }
 
@@ -592,8 +629,47 @@ function renderDetails(): void {
   }
 }
 
-function legendItem(swatch: string, text: string): HTMLElement {
-  return el('div', { className: 'fv-legend-item' }, el('span', { className: `fv-swatch ${swatch}` }), text);
+function legendItem(kind: SwatchKind, text: string): HTMLElement {
+  const canvas = el('canvas', { className: 'fv-swatch', attrs: { 'aria-hidden': 'true' } });
+  legendSwatches.push({ canvas, kind });
+  return el('div', { className: 'fv-legend-item' }, canvas, text);
+}
+
+/** Draw each legend sample as the graph draws that node: same fill, border color, width and dash. */
+function drawSwatches(c: ReturnType<typeof themeColors>): void {
+  const ratio = window.devicePixelRatio || 1;
+  const look: Record<SwatchKind, { fill: string; stroke: string }> = {
+    template: { fill: c.card, stroke: c.template },
+    end: { fill: c.card, stroke: c.fg },
+    hidden: { fill: c.bg, stroke: c.muted },
+  };
+  for (const { canvas, kind } of legendSwatches) {
+    const width = canvas.clientWidth || 26;
+    const height = canvas.clientHeight || 16;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    const context = canvas.getContext('2d');
+    if (!context) continue;
+    const border = BORDERS[kind];
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    context.clearRect(0, 0, width, height);
+    const inset = border.width / 2;
+    context.beginPath();
+    context.roundRect(inset, inset, width - border.width, height - border.width, 4);
+    context.fillStyle = look[kind].fill;
+    context.fill();
+    context.lineWidth = border.width;
+    context.setLineDash([...border.dash]);
+    context.strokeStyle = look[kind].stroke;
+    context.stroke();
+    if (border.style === 'double') {
+      // As Cytoscape does: cut the middle third out of a full-width stroke.
+      context.lineWidth = border.width / 3;
+      context.globalCompositeOperation = 'destination-out';
+      context.stroke();
+      context.globalCompositeOperation = 'source-over';
+    }
+  }
 }
 
 function renderEnd(end: PathEnd): HTMLElement {
