@@ -2,7 +2,7 @@
   "name": "feature-view",
   "displayName": "FeatureView",
   "description": "Read-only Gherkin preview and behavior graph of the paths your feature files specify",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "publisher": "jungsterh",
   "license": "MIT",
   "icon": "media/icon.png",

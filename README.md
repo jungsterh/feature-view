@@ -4,6 +4,8 @@ A read-only VS Code viewer for Gherkin `.feature` files. Read specifications lik
 
 FeatureView never changes your feature files.
 
+![The preview of checkout.feature above its behavior graph, with the legend in the graph's corner](media/screenshot-sample-1.png)
+
 ## Feature preview
 
 Open a `.feature` file and click **Open Preview and Graph to the Side** in the editor title bar (or press `Ctrl+K V`). The preview opens beside the editor and the behavior graph below the preview; your cursor stays in the editor. **Open Preview** (`Ctrl+Shift+V`) opens only the preview, in place of the editor.
@@ -30,6 +32,7 @@ The graph opens with the preview. To open it alone (for example for a folder), r
 - **Find** highlights matching steps. **Scenario** highlights one path.
 - Keyboard: click the graph, then `→`/`←` move along a path, `↑`/`↓` move between branches, `Enter` opens the source, `+`/`-` expand or collapse.
 - Large graphs show the first steps and hide deeper ones (dotted border). Double-click a step, or press `+`/`-`, to expand or collapse it.
+- The legend in the graph's top-right corner explains the borders. Click **×** to hide it and **Legend** to bring it back; the graph remembers your choice.
 - Files that fail to parse are left out and listed above the graph.
 
 The graph shows the paths your feature files **specify**. It does not show every possible ordering of steps, and it says nothing about what your code does at runtime.

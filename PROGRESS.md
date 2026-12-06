@@ -34,21 +34,21 @@ Release scope and graph model are in REQUIREMENTS.md. Implementation and UI dire
 ## Evidence (latest, 2026-12-06)
 - `npm run compile` passes; 57 unit tests, 20 behavioral scenarios (99 steps) and 7 integration tests pass in VS Code 1.149.0. Against the code before the review fixes, 4 scenarios fail, one for each fix they cover. Webviews post `ready` only after their bundled script loads, so the integration tests also show the scripts run under the CSP.
 - The 2026-12-04 review findings (unescaped background title, missing Examples description, row details without step arguments, template flag in step identity, no refresh outside the workspace) each have a regression test that fails on the old code and passes now.
-- `vsce package` builds an 11-file, 200 KB .vsix (measured 2026-12-03). Not re-run since the icon was added; `.vscodeignore` already includes `media/icon.png` and leaves out the `media/fv-icon.png` source.
-- Screenshots checked by eye (2026-12-03/04): editor title buttons, preview, graph in file and folder scope, skipped-file warning, linked highlighting, preview-above-graph layout, details below the graph, Light Modern and High Contrast themes. 2026-12-06 tour in Dark Modern and Light Modern: floating legend in the graph's corner, outline steps in link blue, legend samples matching the nodes (hidden-steps sample checked against the 400-file graph), preview and graph below it. Not yet checked on screen: hiding and showing the legend, High Contrast, example-row details with a data table or doc string.
+- `vsce package` builds `feature-view-0.1.0.vsix`: 13 files, 211 KB, with `media/icon.png`; the icon source and README screenshot are left out (2026-12-06). Installed into a clean profile, it shows as `jungsterh.feature-view@0.1.0`, and the 7 integration tests pass against the installed copy (bundle only, no `node_modules`).
+- Screenshots checked by eye (2026-12-03/04): editor title buttons, preview, graph in file and folder scope, skipped-file warning, linked highlighting, preview-above-graph layout, details below the graph, Light Modern and High Contrast themes. 2026-12-06 tour in Dark Modern and Light Modern: floating legend in the graph's corner, outline steps in link blue, legend samples matching the nodes (hidden-steps sample checked against the 400-file graph), preview and graph below it. High Contrast tour checked the same day. Not checked in screenshots: hiding and showing the legend, example-row details with a data table or doc string.
 - Scale (`FV_MODE=large`, 400 files, 2,800 paths, 1,291 steps): workspace graph 0.6–1.7 s, rebuild after an edit 0.6 s, preview 0.3 s; 246 steps shown, the rest hidden.
 
 ## Plan to v0.1
 1. Done (2026-12-06): review findings fixed with regression tests.
-2. Compile, unit, behavioral and integration re-run, and visual tour in Dark and Light (2026-12-06). Still to do: High Contrast, and the items not yet checked on screen.
-3. Owner's manual check of the preview and graph.
-4. Icon done (2026-12-06): `media/icon.png` is 128×128, resized from the 2000×2000 source `media/fv-icon.png`, and set as `"icon"` in package.json. README screenshots still to do.
-5. Bump version to 0.1.0 and date the CHANGELOG entry.
-6. Install the .vsix in a clean VS Code profile.
+2. Done (2026-12-06): compile, unit, behavioral and integration tests; visual tour in Dark, Light and High Contrast.
+3. Done (2026-12-06): owner's manual check of the preview and graph.
+4. Icon done (2026-12-06): `media/icon.png` is 128×128, resized from the 2000×2000 source `media/fv-icon.png`, and set as `"icon"` in package.json. README screenshot done (2026-12-06): `media/screenshot-sample-1.png` (preview above the graph, with the legend). It is left out of the .vsix; the Marketplace page loads it from the GitHub repository, so it must be pushed before publishing.
+5. Done (2026-12-06): version 0.1.0, CHANGELOG entry dated.
+6. Done (2026-12-06): .vsix built, installed in a clean profile, integration tests pass against it. Owner to glance at the extension page and icon in that profile.
 7. Owner: create the Marketplace publisher and Open VSX namespace, then run `vsce publish` and `ovsx publish`.
 
 ## Next action
-Finish plan step 2: run `npm run test:visual -- --theme=hc`; select an outline end node to see example-row details with a data table and a doc string; hide and show the legend. Then step 3 (owner's manual check) and README screenshots from the same pass.
+Plan step 7 (owner): commit and push, including `media/screenshot-sample-1.png`; create the Marketplace publisher and Open VSX namespace `jungsterh`; run `vsce publish` and `ovsx publish` (or publish the built `feature-view-0.1.0.vsix`).
 
 ## Open questions
 - The graph takes a lot of screen space below the preview. The owner would like a reference to the graph that other tools can use. Not decided; anything like export is outside v0.1 scope and needs approval.
