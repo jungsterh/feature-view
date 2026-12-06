@@ -76,7 +76,7 @@ function renderRule(rule: Rule, context: RenderContext): string {
 function renderBackground(background: Background): string {
   return (
     `<section class="fv-card fv-background fv-block" tabindex="0" data-line="${background.location.line}">` +
-    cardHeader(background.keyword, [], background.name, '') +
+    cardHeader(background.keyword, [], escapeHtml(background.name), '') +
     renderDescription(background.description) +
     renderSteps(background.steps) +
     '</section>'
@@ -135,13 +135,14 @@ function renderExampleRows(scenario: Scenario, examples: Examples, context: Rend
   if (!examples.tableHeader || examples.tableBody.length === 0) {
     return '';
   }
-  const showGroup = scenario.examples.length > 1 || examples.name !== '' || examples.tags.length > 0;
+  const description = renderDescription(examples.description);
+  const showGroup = scenario.examples.length > 1 || examples.name !== '' || examples.tags.length > 0 || description !== '';
   const group = showGroup
     ? `<div class="fv-examples-group" data-line="${examples.location.line}">` +
       `<span class="fv-eyebrow">${escapeHtml(examples.keyword)}</span>` +
       (examples.name ? ` <span class="fv-examples-name">${escapeHtml(examples.name)}</span>` : '') +
       renderTags(examples.tags) +
-      renderDescription(examples.description) +
+      description +
       '</div>'
     : '';
 
@@ -253,6 +254,7 @@ function renderExamplesTable(examples: Examples): string {
     `<span class="fv-eyebrow">${escapeHtml(examples.keyword)}</span>` +
     (examples.name ? ` <span class="fv-examples-name">${escapeHtml(examples.name)}</span>` : '') +
     renderTags(examples.tags) +
+    renderDescription(examples.description) +
     '</div>' +
     table
   );

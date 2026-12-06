@@ -5,9 +5,9 @@ v0.1 Marketplace release: FV-01 preview and FV-03 graph (scope in REQUIREMENTS.m
 
 | ID | Capability | Status |
 |---|---|---|
-| FV-01 | Feature preview | Implemented; two review findings open |
+| FV-01 | Feature preview | Implemented; review findings fixed |
 | FV-02 | Project explorer | Deferred past v0.1 |
-| FV-03 | Aggregated graph | Implemented; three review findings open |
+| FV-03 | Aggregated graph | Implemented; review findings fixed |
 | FV-04 | Step definition discovery | Deferred past v0.1 |
 
 ## Layout
@@ -17,6 +17,8 @@ v0.1 Marketplace release: FV-01 preview and FV-03 graph (scope in REQUIREMENTS.m
 
 ## Directions taken
 Release scope and graph model are in REQUIREMENTS.md. Implementation and UI directions not recorded there:
+- A node's step is marked as an outline template when any path through it reaches it with an outline step. The template flag is not part of Step identity.
+- A file or folder graph outside every workspace folder gets its own file watcher on that scope; the workspace `**/*.feature` watcher does not see it.
 - Paths come from Gherkin pickles, not from walking the AST: [docs/adr/0001](docs/adr/0001-paths-from-gherkin-pickles.md).
 - Preview and graph stay **two linked panels**, not one merged view (owner, 2026-12-04). Selecting a step in one highlights it in the other; outline steps map to the template path. Node ids from the webview are checked against the last graph sent.
 - The preview **follows the active `.feature` editor**, like Markdown preview, with Toggle Preview Locking and Open Locked Preview to the Side. One unlocked preview is reused.
@@ -27,23 +29,15 @@ Release scope and graph model are in REQUIREMENTS.md. Implementation and UI dire
 - Styling follows shadcn/ui patterns built on VS Code theme variables (`media/base.css`), so Dark, Light and High Contrast themes work without per-theme CSS.
 - Visual checks run in an isolated VS Code profile (`npm run test:visual`, `FV_MODE=interact|large|link`). Screenshots capture only the test window while it is in front, and simulated input only goes to that window.
 
-## Evidence (latest, 2026-12-04)
-- `npm run compile` passes; 51 unit tests and 6 integration tests pass in VS Code 1.149.0. Webviews post `ready` only after their bundled script loads, so the integration tests also show the scripts run under the CSP.
+## Evidence (latest, 2026-12-06)
+- `npm run compile` passes; 57 unit tests and 7 integration tests pass in VS Code 1.149.0. Webviews post `ready` only after their bundled script loads, so the integration tests also show the scripts run under the CSP.
+- The 2026-12-04 review findings (unescaped background title, missing Examples description, row details without step arguments, template flag in step identity, no refresh outside the workspace) each have a regression test that fails on the old code and passes now.
 - `vsce package` builds an 11-file, 200 KB .vsix (measured 2026-12-03).
-- Screenshots checked by eye (2026-12-03/04): editor title buttons, preview, graph in file and folder scope, skipped-file warning, linked highlighting, preview-above-graph layout, details below the graph, Light Modern and High Contrast themes. No visual recheck since the last layout change.
+- Screenshots checked by eye (2026-12-03/04): editor title buttons, preview, graph in file and folder scope, skipped-file warning, linked highlighting, preview-above-graph layout, details below the graph, Light Modern and High Contrast themes. No visual recheck since the last layout change or the 2026-12-06 fixes.
 - Scale (`FV_MODE=large`, 400 files, 2,800 paths, 1,291 steps): workspace graph 0.6–1.7 s, rebuild after an edit 0.6 s, preview 0.3 s; 246 steps shown, the rest hidden.
 
-## Open review findings (2026-12-04, all still present in code)
-1. Preview: background titles reach `cardHeader` unescaped (`src/core/previewHtml.ts:79`); a background named `<strong>x</strong>` renders as markup. Escape it as for scenarios. CSP is in place; script execution was not demonstrated.
-2. Preview: a single unnamed, untagged Examples group loses its description in both tabs (`src/core/previewHtml.ts:138`, `:248`). Count the description when deciding to show the group, and render it in the Template tab.
-3. Graph: example-row details drop data tables and doc strings (`src/core/graph.ts:158`). Keep and render step arguments in row details.
-4. Graph: step identity includes the template flag (`src/core/graph.ts:82`), so a literal step and an outline step with the same type, text and argument become two nodes. This breaks the approved step identity. Keep template metadata outside the identity key.
-5. Graph: disk changes outside the workspace do not refresh a file/folder graph (`src/vscode/graphPanel.ts:136`, watcher is `**/*.feature` in the workspace only). Watch the actual scope, including external paths.
-
-Reproductions are local and git-ignored: `.vscode-test/review-checks.ts` (findings 1–4) and `.vscode-test/review-integration.cjs` (finding 5). The standard suites are unchanged.
-
 ## Plan to v0.1
-1. Fix findings 1–5, each with a regression test in the standard suites (unit for 1–4, integration for 5).
+1. Done (2026-12-06): review findings fixed with regression tests.
 2. Re-run compile, unit, integration and a visual pass in Dark, Light and High Contrast themes.
 3. Owner's manual check of the preview and graph.
 4. 128×128 `media/icon.png` and `"icon"` in package.json; README screenshots.
@@ -52,7 +46,10 @@ Reproductions are local and git-ignored: `.vscode-test/review-checks.ts` (findin
 7. Owner: create the Marketplace publisher and Open VSX namespace, then run `vsce publish` and `ovsx publish`.
 
 ## Next action
-Plan step 1: fix finding 4 (step identity) first, because it changes graph shape and may move other expectations. Then fix 1–3 and 5.
+Plan step 2: visual pass in Dark, Light and High Contrast themes, including example-row details with a data table and a doc string.
+
+## Open questions
+- The graph takes a lot of screen space below the preview. The owner would like a reference to the graph that other tools can use. Not decided; anything like export is outside v0.1 scope and needs approval.
 
 ## Known limitations
 - The graph re-parses changed files only, but rebuilds the whole trie on every change in scope.

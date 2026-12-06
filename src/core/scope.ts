@@ -43,3 +43,17 @@ export function isInScope(uri: string, scope: ScopeKind, bases: ScopeBases): boo
       return bases.workspace !== undefined && uri.startsWith(`${bases.workspace}/`);
   }
 }
+
+/**
+ * The folder and glob to watch for a scope that no workspace folder contains,
+ * or undefined when the workspace watcher already covers it.
+ */
+export function scopeWatchPattern(scope: ScopeKind, bases: ScopeBases): { base: string; pattern: string } | undefined {
+  if (bases.workspace) {
+    return undefined;
+  }
+  if (scope === 'file') {
+    return { base: bases.folder, pattern: bases.file.slice(bases.folder.length + 1) };
+  }
+  return { base: bases.folder, pattern: '**/*.feature' };
+}

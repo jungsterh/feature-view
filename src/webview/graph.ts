@@ -610,7 +610,9 @@ function renderEnd(end: PathEnd): HTMLElement {
 function renderExampleRow(row: ExampleRowRef): HTMLElement {
   const steps = el('ol', { className: 'fv-steps' });
   for (const step of row.steps) {
-    steps.append(el('li', { className: 'fv-step' }, el('span', { className: 'fv-step-keyword', text: stepTypeLabel[step.type] }), el('span', { className: 'fv-step-text', text: step.text })));
+    const text = el('span', { className: 'fv-step-text', text: step.text });
+    if (step.argument) text.append(renderArgument(step.argument));
+    steps.append(el('li', { className: 'fv-step' }, el('span', { className: 'fv-step-keyword', text: stepTypeLabel[step.type] }), text));
   }
   const values = el('div', { className: 'fv-tags' });
   row.header.forEach((name, index) => values.append(badge(`${name}: ${row.values[index] ?? ''}`)));

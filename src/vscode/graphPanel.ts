@@ -3,7 +3,7 @@ import { parseFeature, type ParsedFeature } from '../core/gherkin';
 import type { BehaviorGraph } from '../core/graph';
 import { pathAtLine } from '../core/link';
 import type { SourceLocation } from '../core/model';
-import { availableScopes, isInScope, scopeBases, type ScopeBases } from '../core/scope';
+import { availableScopes, isInScope, scopeBases, scopeWatchPattern, type ScopeBases } from '../core/scope';
 import { buildScopeGraph } from '../core/scopeGraph';
 import { parseGraphMessage, type GraphHighlight, type GraphUpdate, type ScopeKind, type SkippedFile } from '../shared/protocol';
 import { debounce, isFeatureUri, readFeatureText, revealSource } from './documents';
@@ -87,6 +87,9 @@ export class GraphPanel implements vscode.Disposable {
   private knownUris = new Set<string>();
   private lastGraph: BehaviorGraph | undefined;
   private rebuildGeneration = 0;
+  /** Watches the scope when it lies outside every workspace folder; the workspace watcher misses it. */
+  private scopeWatcher: vscode.Disposable | undefined;
+  private scopeWatcherKey = '';
 
   private constructor(
     private readonly panel: vscode.WebviewPanel,
@@ -133,7 +136,13 @@ export class GraphPanel implements vscode.Disposable {
       })
     );
     testHooks.sendGraphMessage = (raw) => this.onMessage(raw);
-    const watcher = vscode.workspace.createFileSystemWatcher('**/*.feature');
+    this.disposables.push(this.watch('**/*.feature'));
+    this.disposables.push({ dispose: () => this.scopeWatcher?.dispose() });
+    this.updateScopeWatcher();
+  }
+
+  private watch(pattern: vscode.GlobPattern): vscode.FileSystemWatcher {
+    const watcher = vscode.workspace.createFileSystemWatcher(pattern);
     const onFileEvent = (uri: vscode.Uri) => {
       this.cache.delete(uri.toString());
       if (this.inScope(uri)) {
@@ -143,7 +152,21 @@ export class GraphPanel implements vscode.Disposable {
     watcher.onDidCreate(onFileEvent);
     watcher.onDidChange(onFileEvent);
     watcher.onDidDelete(onFileEvent);
-    this.disposables.push(watcher);
+    return watcher;
+  }
+
+  /** Keep a watcher on the current scope when no workspace folder covers it. */
+  private updateScopeWatcher(): void {
+    const scoped = scopeWatchPattern(this.scope, this.bases);
+    const key = scoped ? JSON.stringify([scoped.base, scoped.pattern]) : '';
+    if (key === this.scopeWatcherKey) {
+      return;
+    }
+    this.scopeWatcher?.dispose();
+    this.scopeWatcher = scoped
+      ? this.watch(new vscode.RelativePattern(vscode.Uri.parse(scoped.base, true), scoped.pattern))
+      : undefined;
+    this.scopeWatcherKey = key;
   }
 
   private setAnchor(anchor: vscode.Uri): void {
@@ -235,6 +258,7 @@ export class GraphPanel implements vscode.Disposable {
 
   private async rebuild(): Promise<void> {
     const generation = ++this.rebuildGeneration;
+    this.updateScopeWatcher();
     const config = vscode.workspace.getConfiguration('featureView.graph');
     const maxFiles = config.get<number>('maxFiles', 2000);
     const maxNodes = config.get<number>('maxVisibleNodes', 250);

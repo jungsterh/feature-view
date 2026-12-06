@@ -8,6 +8,7 @@ export interface GraphStep {
   type: StepType;
   text: string;
   argument?: StepArgument;
+  /** True when any path through the node reaches it with an outline step. Not part of Step identity. */
   template: boolean;
 }
 
@@ -20,7 +21,7 @@ export interface ExampleRowRef {
   location: SourceLocation;
   tags: string[];
   /** The outline's own steps with this row's values filled in (no background steps). */
-  steps: Array<{ type: StepType; text: string }>;
+  steps: Array<{ type: StepType; text: string; argument?: StepArgument }>;
   expanded: boolean;
 }
 
@@ -77,9 +78,9 @@ export interface BehaviorGraph {
 
 export const ROOT_ID = 'root';
 
-/** The parts of a step that make up its Step identity. */
-export function stepIdentityKey(step: GraphStep): string {
-  return JSON.stringify([step.type, step.text, step.argument ?? null, step.template]);
+/** The parts of a step that make up its Step identity: effective type, exact text and argument. */
+export function stepIdentityKey(step: Pick<GraphStep, 'type' | 'text' | 'argument'>): string {
+  return JSON.stringify([step.type, step.text, step.argument ?? null]);
 }
 
 export function buildGraph(selection: PathSelection, expandedRowIds: ReadonlySet<string> = new Set()): BehaviorGraph {
@@ -110,6 +111,9 @@ export function buildGraph(selection: PathSelection, expandedRowIds: ReadonlySet
         current.childIds.push(childId);
       }
       const child = nodes.get(childId)!;
+      if (pathStep.template && child.step && !child.step.template) {
+        child.step.template = true;
+      }
       child.pathIds.push(path.id);
       addLocation(child.locations, pathStep.location);
 
@@ -155,7 +159,9 @@ function toPathEnd(path: SpecPath, selection: PathSelection, expandedRowIds: Rea
       values: row.exampleRow?.values ?? [],
       location: row.location,
       tags: row.tags,
-      steps: row.steps.filter((step) => !step.fromBackground).map((step) => ({ type: step.type, text: step.text })),
+      steps: row.steps
+        .filter((step) => !step.fromBackground)
+        .map((step) => ({ type: step.type, text: step.text, ...(step.argument ? { argument: step.argument } : {}) })),
       expanded: expandedRowIds.has(row.id),
     }));
   }

@@ -1,5 +1,7 @@
 // Integration suite: runs inside VS Code with the bundled extension loaded.
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const vscode = require('vscode');
 
@@ -170,6 +172,33 @@ const tests = {
     hooks.sendGraphMessage({ type: 'setTagFilter', expression: '@shop and not @slow' });
     const filtered = await waitFor('the filtered graph', () => hooks.lastGraphUpdate);
     assert.deepEqual(filtered.graph.paths.map((p) => p.name).sort(), ['Choose express delivery', 'Pay by card', 'Pay with a voucher of <amount>']);
+  },
+
+  async 'refreshes a folder graph outside the workspace when a file changes on disk'(hooks) {
+    const folder = vscode.Uri.file(fs.mkdtempSync(path.join(os.tmpdir(), 'fv-outside-')));
+    const anchor = vscode.Uri.joinPath(folder, 'anchor.feature');
+    const sibling = vscode.Uri.joinPath(folder, 'sibling.feature');
+    const write = (uri, text) => vscode.workspace.fs.writeFile(uri, Buffer.from(text));
+    try {
+      await write(anchor, 'Feature: Anchor\n  Scenario: A\n    Given anchor\n');
+      await write(sibling, 'Feature: Sibling\n  Scenario: B\n    Given original sibling\n');
+      assert.equal(vscode.workspace.getWorkspaceFolder(anchor), undefined, 'the files must be outside the workspace');
+      await vscode.window.showTextDocument(anchor, vscode.ViewColumn.One);
+      await vscode.commands.executeCommand('featureView.openGraph', anchor);
+      hooks.sendGraphMessage({ type: 'setTagFilter', expression: '' });
+      hooks.sendGraphMessage({ type: 'setScope', scope: 'folder' });
+      const steps = (update) => update.graph.nodes.map((node) => node.step?.text);
+      await waitFor('the outside folder graph', () => {
+        const update = hooks.lastGraphUpdate;
+        return update?.scope === 'folder' && update.fileCount === 2 && steps(update).includes('original sibling');
+      });
+
+      await write(sibling, 'Feature: Sibling\n  Scenario: B\n    Given updated sibling\n');
+      await waitFor('the graph to refresh from disk', () => hooks.lastGraphUpdate && steps(hooks.lastGraphUpdate).includes('updated sibling'));
+    } finally {
+      await vscode.commands.executeCommand('workbench.action.closeAllEditors');
+      fs.rmSync(folder.fsPath, { recursive: true, force: true });
+    }
   },
 };
 

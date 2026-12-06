@@ -3,7 +3,7 @@ import { parseFeature } from '../src/core/gherkin';
 import type { BehaviorGraph, GraphNode } from '../src/core/graph';
 import { fillSegments } from '../src/core/fill';
 import { renderPreviewBody } from '../src/core/previewHtml';
-import { availableScopes, isInScope, scopeBases } from '../src/core/scope';
+import { availableScopes, isInScope, scopeBases, scopeWatchPattern } from '../src/core/scope';
 import { ancestorsToExpand, computeVisible } from '../src/core/visible';
 import { parseGraphMessage, parsePreviewMessage } from '../src/shared/protocol';
 
@@ -95,6 +95,32 @@ Feature: Shop
     expect(html).toContain('<mark class="fv-value">&lt;b&gt;bold&lt;/b&gt;</mark>');
   });
 
+  it('escapes background titles', () => {
+    const html = renderPreviewBody(parseFeature(`Feature: F
+  Background: <strong data-x="1">Setup</strong>
+    Given ready
+  Scenario: S
+    Then done
+`, URI));
+    expect(html).not.toContain('<strong');
+    expect(html).toContain('<h3 class="fv-card-title">&lt;strong data-x=&quot;1&quot;&gt;Setup&lt;/strong&gt;</h3>');
+  });
+
+  it('keeps the description of a single unnamed, untagged Examples group in both tabs', () => {
+    const html = renderPreviewBody(parseFeature(`Feature: F
+  Scenario Outline: S
+    Given <value>
+    Examples:
+      Use only approved account numbers.
+      | value |
+      | 123   |
+`, URI));
+    const examplesTab = html.slice(html.indexOf('data-panel="examples"'), html.indexOf('data-panel="template"'));
+    const templateTab = html.slice(html.indexOf('data-panel="template"'));
+    expect(examplesTab).toContain('<p class="fv-description">Use only approved account numbers.</p>');
+    expect(templateTab).toContain('<p class="fv-description">Use only approved account numbers.</p>');
+  });
+
   it('shows parse errors and keeps the source visible', () => {
     const html = renderPreviewBody(parseFeature(`pFeature: <b>x</b>
 `, URI));
@@ -151,6 +177,20 @@ describe('scope resolution', () => {
     expect(isInScope('file:///ws/g/b.feature', 'workspace', bases)).toBe(true);
     expect(isInScope('file:///elsewhere/b.feature', 'workspace', bases)).toBe(false);
     expect(isInScope('file:///ws/f/b.feature', 'file', bases)).toBe(false);
+  });
+});
+
+describe('scope watching outside the workspace', () => {
+  it('watches nothing extra when a workspace folder contains the anchor', () => {
+    const bases = scopeBases('file:///ws/f/a.feature', ['file:///ws']);
+    expect(scopeWatchPattern('file', bases)).toBeUndefined();
+    expect(scopeWatchPattern('folder', bases)).toBeUndefined();
+  });
+
+  it('watches the anchor file or its folder tree when no workspace folder contains it', () => {
+    const bases = scopeBases('file:///elsewhere/f/a.feature', ['file:///ws']);
+    expect(scopeWatchPattern('file', bases)).toEqual({ base: 'file:///elsewhere/f', pattern: 'a.feature' });
+    expect(scopeWatchPattern('folder', bases)).toEqual({ base: 'file:///elsewhere/f', pattern: '**/*.feature' });
   });
 });
 

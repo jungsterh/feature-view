@@ -230,6 +230,50 @@ describe('outlines in the graph', () => {
     expect(nodeByText(graph, 'I buy pen')).toHaveLength(1);
   });
 
+  it('merges an outline step with a literal step of the same type, text and argument', () => {
+    const { graph } = scope({
+      [A]: `Feature: F
+  Scenario Outline: Parameterized
+    Given value <value>
+    Then outline result
+    Examples:
+      | value |
+      | 123   |
+  Scenario: Literal
+    Given value <value>
+    Then literal result
+`,
+    });
+    const matching = nodeByText(graph, 'value <value>');
+    expect(matching).toHaveLength(1);
+    expect(matching[0].pathCount).toBe(2);
+    // Template metadata stays on the node without splitting it.
+    expect(matching[0].step?.template).toBe(true);
+    expect(children(graph, matching[0]).map((node) => node.step?.text).sort()).toEqual(['literal result', 'outline result']);
+  });
+
+  it('keeps filled data tables and doc strings in example row details', () => {
+    const { graph } = scope({
+      [A]: `Feature: F
+  Scenario Outline: S
+    Given request
+      | account | <value> |
+    When body
+      """json
+      {"account":"<value>"}
+      """
+    Examples:
+      | value |
+      | 123   |
+`,
+    });
+    const [row] = graph.nodes.flatMap((node) => node.ends).flatMap((end) => end.exampleRows ?? []);
+    expect(row.steps.map((step) => step.argument)).toEqual([
+      { kind: 'dataTable', rows: [['account', '123']] },
+      { kind: 'docString', mediaType: 'json', content: '{"account":"123"}' },
+    ]);
+  });
+
   it('adds an expanded example row as a concrete path that merges with an identical scenario', () => {
     const { graph } = scope({ [A]: outline }, '', [`${A}#L8`]);
     const [buyPen] = nodeByText(graph, 'I buy pen');
