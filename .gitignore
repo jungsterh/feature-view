@@ -1,7 +1,28 @@
+# Dependencies and build output
 node_modules/
 out/
 *.vsix
 .vscode-test/
 
+# Personal editor / agent settings (keep local, never publish)
 .vscode/
 .agents/
+.claude/
+.idea/
+*.code-workspace
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Secrets and local env
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# OS / logs
+.DS_Store
+Thumbs.db
+*.log
