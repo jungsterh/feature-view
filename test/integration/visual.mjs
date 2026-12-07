@@ -7,6 +7,7 @@
 //   FV_MODE=interact  real wheel scrolling, Ctrl+wheel zoom, keyboard in preview and graph
 //   FV_MODE=large     a generated workspace of many files, with timings
 //   FV_MODE=link      preview and graph side by side, selection in each shown in the other
+//   FV_MODE=demo      frames for the README GIF, in a 1920×1080 window (then: python scripts/demo-gif.py)
 //   --theme=light     Light Modern; screenshots go to a folder named for the theme
 //   FV_THEME="Default Light Modern" | "Default High Contrast" | ... (any installed theme)
 import { runTests } from '@vscode/test-electron';
@@ -36,6 +37,10 @@ fs.writeFileSync(
     'extensions.ignoreRecommendations': true,
     'chat.disableAIFeatures': true,
     ...(theme ? { 'workbench.colorTheme': theme } : {}),
+    // A cleaner window for the README GIF.
+    ...(mode === 'demo'
+      ? { 'editor.minimap.enabled': false, 'workbench.activityBar.location': 'hidden', 'workbench.statusBar.visible': false, 'window.commandCenter': false, 'workbench.layoutControl.enabled': false, 'editor.fontSize': 15 }
+      : {}),
   })
 );
 

@@ -5,7 +5,8 @@ out/
 .vscode-test/
 
 # Personal editor / agent settings (keep local, never publish)
-.vscode/
+.vscode/*
+!.vscode/launch.json
 .agents/
 .claude/
 .idea/

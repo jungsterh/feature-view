@@ -1,0 +1,58 @@
+# Publishes FeatureView when a version tag is pushed, e.g. `git tag v0.1.1 && git push origin v0.1.1`.
+# The same .vsix goes to the VS Code Marketplace (VS Code), Open VSX (Cursor, Windsurf, Kiro,
+# Antigravity, VSCodium, Ona/Gitpod, Theia) and the GitHub release page (manual installs).
+#
+# No tokens are stored: both registries trust this workflow file through GitHub OIDC.
+# One-time setup (see docs/PUBLISHING.md):
+#   - Marketplace: publisher "jungsterh" > Trusted Publishing > policy for jungsterh/feature-view, workflow release.yml
+#   - Open VSX: Settings > Trusted Publishers > namespace jungsterh, GitHub Actions, jungsterh/feature-view, release.yml
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the GitHub release
+      id-token: write # OIDC token exchanged by vsce and ovsx
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Check the tag matches package.json
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $version"
+            exit 1
+          fi
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Behavior tests
+        run: npm run test:behavior
+
+      # vsce runs vscode:prepublish (typecheck + production build) while packaging.
+      - name: Package
+        run: npx --yes @vscode/vsce@latest package --out feature-view.vsix
+
+      - name: Publish to VS Code Marketplace
+        run: npx --yes @vscode/vsce@latest publish --oidc --packagePath feature-view.vsix
+
+      - name: Publish to Open VSX
+        run: npx --yes ovsx@latest publish feature-view.vsix --trusted-publishing
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" feature-view.vsix --title "$GITHUB_REF_NAME" --generate-notes

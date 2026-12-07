@@ -84,6 +84,18 @@ Add-Type -AssemblyName System.Windows.Forms
 ${sequence.map((key) => `Assert-TestWindow; [System.Windows.Forms.SendKeys]::SendWait('${key}'); Start-Sleep -Milliseconds 250`).join('\n')}`);
 }
 
+/** Restore the test window from maximized and give it a fixed size at the top-left of the screen. */
+function resizeWindow(width, height) {
+  powershell(`${INPUT}
+Add-Type -Namespace W -Name M -MemberDefinition '
+[DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr h, int c);
+[DllImport("user32.dll")] public static extern bool MoveWindow(System.IntPtr h, int x, int y, int w, int ht, bool r);'
+[void][W.M]::ShowWindow($win.MainWindowHandle, 9)
+Start-Sleep -Milliseconds 300
+[void][W.M]::MoveWindow($win.MainWindowHandle, 0, 0, ${width}, ${height}, $true)
+Start-Sleep -Milliseconds 800`);
+}
+
 /** Screen geometry of the maximized window, from the virtual screen size. */
 function screen() {
   const [width, height] = powershell(`Add-Type -AssemblyName System.Windows.Forms
@@ -206,6 +218,63 @@ const modes = {
     hooks.sendPreviewMessage({ type: 'select', line: outlineLine });
     await sleep(2500);
     screenshot('k2-preview-outline-highlighted-in-graph');
+  },
+
+  /**
+   * Frames for the README demo GIF (scripts/demo-gif.py turns them into
+   * media/demo.gif). The window is resized to a fixed size so the GIF has the
+   * same shape on any monitor. Each frame's hold time goes to frames.json.
+   */
+  async demo(hooks, folder) {
+    const W = 1920;
+    const H = 1080;
+    resizeWindow(W, H);
+    await vscode.commands.executeCommand('workbench.action.closeSidebar');
+    const frames = [];
+    const frame = (name, holdMs) => {
+      screenshot(name);
+      frames.push({ file: `${name}.png`, holdMs });
+    };
+
+    const feature = vscode.Uri.joinPath(folder, 'checkout.feature');
+    await vscode.window.showTextDocument(feature, { viewColumn: vscode.ViewColumn.One });
+    await sleep(2500);
+    frame('d01-feature-file', 1800);
+
+    await vscode.commands.executeCommand('featureView.openPreviewToSide');
+    await waitFor('preview', () => hooks.lastPreviewHtml);
+    await waitFor('graph', () => hooks.lastGraphUpdate);
+    await sleep(3500);
+    frame('d02-preview-and-graph', 2500);
+
+    // Give the preview and graph the whole window: close the text editor's group.
+    await vscode.commands.executeCommand('workbench.action.focusFirstEditorGroup');
+    await vscode.commands.executeCommand('workbench.action.closeEditorsInGroup');
+    await sleep(2500);
+
+    // Click "When the card is declined" in the graph (its place at 100% zoom in this
+    // layout): the preview scrolls to that step and outlines it.
+    clickAt(1108, 792);
+    await sleep(2000);
+    frame('d03-graph-click-shows-step-in-preview', 3000);
+
+    // Preview keyboard: click the preview's margin, then j moves from section to
+    // section. The graph highlights the path of the scenario that has focus.
+    clickAt(W - 60, Math.round(H * 0.3));
+    keys('j', 'j', 'j', 'j');
+    await sleep(1800);
+    frame('d04-preview-scenario-highlights-path', 2800);
+    keys('j');
+    await sleep(1800);
+    frame('d05-next-scenario', 2800);
+
+    hooks.lastGraphUpdate = undefined;
+    hooks.sendGraphMessage({ type: 'setScope', scope: 'workspace' });
+    await waitFor('workspace graph', () => hooks.lastGraphUpdate);
+    await sleep(2500);
+    frame('d06-workspace-scope', 3500);
+
+    require('node:fs').writeFileSync(path.join(shots, 'frames.json'), JSON.stringify(frames, null, 2));
   },
 
   async large(hooks, folder) {

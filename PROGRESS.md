@@ -42,13 +42,13 @@ Release scope and graph model are in REQUIREMENTS.md. Implementation and UI dire
 1. Done (2026-12-06): review findings fixed with regression tests.
 2. Done (2026-12-06): compile, unit, behavioral and integration tests; visual tour in Dark, Light and High Contrast.
 3. Done (2026-12-06): owner's manual check of the preview and graph.
-4. Icon done (2026-12-06): `media/icon.png` is 128×128, resized from the 2000×2000 source `media/fv-icon.png`, and set as `"icon"` in package.json. README screenshot done (2026-12-06): `media/screenshot-sample-1.png` (preview above the graph, with the legend). It is left out of the .vsix; the Marketplace page loads it from the GitHub repository, so it must be pushed before publishing.
+4. Icon done (2026-12-06): `media/icon.png` is 128×128, resized from the 2000×2000 source `media/fv-icon.png`, and set as `"icon"` in package.json. README media (2026-12-07): `media/demo.gif` (6 frames, 410 KB: graph click shows the step in the preview, preview scenarios highlight their paths, workspace scope) recorded by `FV_MODE=demo` and built by `scripts/demo-gif.py`; `media/screenshot-sample-1.png` is now a frame of the same run (Pay by card path highlighted, no personal toolbar icons). README restructured for the Marketplace (pitch, demo, quick start, reference); build and test notes moved to CONTRIBUTING.md. Both images are left out of the .vsix; the Marketplace page loads them from the GitHub repository, so they must be pushed before publishing.
 5. Done (2026-12-06): version 0.1.0, CHANGELOG entry dated.
 6. Done (2026-12-06): .vsix built, installed in a clean profile, integration tests pass against it. Owner to glance at the extension page and icon in that profile.
 7. Owner: create the Marketplace publisher and Open VSX namespace, then run `vsce publish` and `ovsx publish`.
 
 ## Next action
-Plan step 7 (owner): commit and push, including `media/screenshot-sample-1.png`; create the Marketplace publisher and Open VSX namespace `jungsterh`; run `vsce publish` and `ovsx publish` (or publish the built `feature-view-0.1.0.vsix`).
+Plan step 7 (owner): commit and push, including `media/demo.gif` and `media/screenshot-sample-1.png`; create the Marketplace publisher and Open VSX namespace `jungsterh`; run `vsce publish` and `ovsx publish` (or publish the built `feature-view-0.1.0.vsix`).
 
 ## Open questions
 - The graph takes a lot of screen space below the preview. The owner would like a reference to the graph that other tools can use. Not decided; anything like export is outside v0.1 scope and needs approval.

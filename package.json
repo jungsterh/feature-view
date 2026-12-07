@@ -1,11 +1,16 @@
 {
   "name": "feature-view",
-  "displayName": "FeatureView",
-  "description": "Read-only Gherkin preview and behavior graph of the paths your feature files specify",
-  "version": "0.1.0",
+  "displayName": "FeatureView: Gherkin Preview & Behavior Graph",
+  "description": "Read-only preview and behavior graph for Gherkin .feature files (Cucumber, SpecFlow, Reqnroll, Behave, Behat). Read specs like documentation and see every scenario path they define.",
+  "version": "0.1.1",
   "publisher": "jungsterh",
   "license": "MIT",
+  "pricing": "Free",
   "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#000000",
+    "theme": "dark"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/jungsterh/feature-view"
@@ -13,19 +18,36 @@
   "bugs": {
     "url": "https://github.com/jungsterh/feature-view/issues"
   },
+  "homepage": "https://github.com/jungsterh/feature-view#readme",
+  "qna": "https://github.com/jungsterh/feature-view/issues",
   "keywords": [
     "gherkin",
     "cucumber",
     "bdd",
     "feature",
+    "feature file",
+    "feature files",
     "preview",
-    "graph"
+    "graph",
+    "scenario",
+    "scenario outline",
+    "specflow",
+    "reqnroll",
+    "behave",
+    "behat",
+    "cucumber-js",
+    "karate",
+    "acceptance testing",
+    "living documentation",
+    "test scenarios",
+    "visualization"
   ],
   "engines": {
     "vscode": "^1.90.0"
   },
   "categories": [
     "Visualization",
+    "Testing",
     "Other"
   ],
   "main": "./out/extension.js",
