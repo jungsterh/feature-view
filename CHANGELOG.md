@@ -2,7 +2,8 @@
 
 ## 0.1.1 (2026-12-06)
 
-- Clearer Marketplace and Open VSX listing: display name, description, search keywords, Testing category, and a README with a demo GIF, quick start and install instructions. The extension itself is unchanged.
+- Clearer Marketplace and Open VSX listing: display name, description, search keywords, Testing category, and a README with a demo GIF, quick start and install instructions.
+- Graph: when a step branches, its branches now share one line instead of several lines a few pixels apart.
 
 ## 0.1.0 (2026-12-06)
 

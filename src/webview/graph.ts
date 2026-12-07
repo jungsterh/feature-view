@@ -298,7 +298,10 @@ function applyStyle(): void {
         'arrow-scale': 0.8,
         'curve-style': 'taxi',
         'taxi-direction': 'rightward',
-        'taxi-turn': '50%',
+        // A fixed distance from the source, not a share of each edge's length: all
+        // edges leaving one step then turn at the same x and share one trunk.
+        'taxi-turn': '35px',
+        'taxi-turn-min-distance': '5px',
         label: 'data(label)',
         'font-size': 10,
         color: c.muted,
@@ -308,7 +311,8 @@ function applyStyle(): void {
         'text-background-shape': 'roundrectangle',
       },
     },
-    { selector: 'edge.on-path', style: { 'line-color': c.path, 'target-arrow-color': c.path } },
+    // Drawn above the shared trunk, so a highlighted path is not hidden under its siblings.
+    { selector: 'edge.on-path', style: { 'line-color': c.path, 'target-arrow-color': c.path, 'z-index': 10 } },
   ]);
   drawSwatches(c);
 }
