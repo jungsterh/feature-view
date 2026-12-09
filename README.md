@@ -1,6 +1,6 @@
 # FeatureView
 
-[![VS Code Marketplace](https://img.shields.io/visual-studio-marketplace/v/jungsterh.feature-view?label=VS%20Code%20Marketplace)](https://marketplace.visualstudio.com/items?itemName=jungsterh.feature-view)
+[![VS Code Marketplace](https://img.shields.io/badge/VS%20Code-Marketplace-007ACC?logo=visualstudiocode)](https://marketplace.visualstudio.com/items?itemName=jungsterh.feature-view)
 [![Open VSX](https://img.shields.io/open-vsx/v/jungsterh/feature-view?label=Open%20VSX)](https://open-vsx.org/extension/jungsterh/feature-view)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
